@@ -5,6 +5,5 @@ dist/
 Thumbs.db
 .claude/settings.local.json
 
-# arquivos originais da Rockstar: só são usados para gerar o mapa (scripts/trace_map.py), não pelo app
+# pôster original da Rockstar: só é usado para gerar o mapa (scripts/trace_map.py), não pelo app
 Leonida_Map_Poster.jpg
-Grand_Theft_Auto_VI_logo_(with_gradient).svg.webp
