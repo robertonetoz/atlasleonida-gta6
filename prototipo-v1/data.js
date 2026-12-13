@@ -1,0 +1,276 @@
+/*
+  Atlas Leonida — dados do mapa.
+  Coordenadas x/y em porcentagem do mapa (0 a 100), medidas a partir do canto superior esquerdo.
+  time: {from, to} em horas do jogo (0–23); null = qualquer hora. Janelas que passam da meia-noite funcionam (ex.: 22 → 4).
+  status: "exemplo" (ainda não verificado no jogo) ou "verificado".
+  Todos os pontos abaixo são EXEMPLOS para demonstrar o mapa. Troque pelos dados reais usando o modo Editor
+  (botão "Dados" → copiar/colar o JSON) ou editando este arquivo.
+*/
+window.ATLAS_DATA = {
+  version: 1,
+  points: [
+    /* ───────── Easter eggs ───────── */
+    { id: 'e1', cat: 'easter', title: 'Mensagem na garrafa', region: 'keys', x: 74.5, y: 90.2,
+      summary: 'Uma garrafa presa nas pedras abre uma caça ao tesouro pelas ilhas.',
+      desc: 'No lado leste da ilha há uma garrafa entre as pedras. O bilhete dentro dela tem um mapa desenhado à mão que aponta para três ilhas da cadeia, de leste para oeste.',
+      steps: ['Vá até a praia leste da ilha, perto do píer quebrado.', 'Interaja com a garrafa entre as pedras e leia o bilhete.', 'Siga as três marcas do desenho, ilha por ilha, de leste para oeste.', 'Na última ilha, cave ao pé da palmeira torta para pegar o prêmio.'],
+      time: null, weather: 'Céu limpo', diff: 2, reward: 'Colecionável + pista de outro segredo', value: 0,
+      req: 'Barco ou jet ski para ir de uma ilha à outra.', tip: 'Com chuva a marca da palmeira fica escondida. Espere o tempo abrir.', tags: ['Caça ao tesouro', 'Praia'], status: 'exemplo' },
+
+    { id: 'e2', cat: 'easter', title: 'O astronauta do outdoor', region: 'vice', x: 82, y: 65,
+      summary: 'Um outdoor do centro mostra um astronauta que só se mexe de madrugada.',
+      desc: 'O outdoor luminoso no topo do prédio de vidro muda de imagem depois da meia-noite: o astronauta acena e aponta para o mar. Fotografar o momento libera uma conquista secreta.',
+      steps: ['Chegue ao cruzamento em frente ao prédio de vidro antes da meia-noite.', 'Suba no terraço do estacionamento vizinho para ter visão direta.', 'Entre 00:00 e 03:00, espere o outdoor trocar de imagem.', 'Tire uma foto com o celular enquanto o astronauta acena.'],
+      time: { from: 0, to: 3 }, weather: 'Qualquer', diff: 1, reward: 'Conquista secreta', value: 0,
+      req: 'Celular com câmera.', tip: 'Use o modo de foto em zoom: a animação dura poucos segundos.', tags: ['Foto', 'Conquista'], status: 'exemplo' },
+
+    { id: 'e3', cat: 'easter', title: 'Pegadas gigantes na trilha', region: 'kalaga', x: 50, y: 10.5,
+      summary: 'Pegadas enormes aparecem na lama da trilha em manhãs de neblina.',
+      desc: 'Na trilha alta da montanha surgem pegadas gigantes que levam para dentro da mata. Seguindo até o fim, você encontra uma clareira com um acampamento revirado.',
+      steps: ['Vá até o mirante do topo da trilha entre 05:00 e 08:00.', 'Confira se há neblina; sem ela as pegadas não aparecem.', 'Siga as pegadas a pé, sem correr, até a clareira.', 'Investigue o acampamento revirado para registrar a descoberta.'],
+      time: { from: 5, to: 8 }, weather: 'Neblina', diff: 2, reward: 'Registro no diário + colecionável', value: 0,
+      req: 'Nenhum.', tip: 'Dormir no esconderijo mais próximo avança o relógio para a manhã.', tags: ['Criatura', 'Trilha'], status: 'exemplo' },
+
+    { id: 'e4', cat: 'easter', title: 'O jacaré dourado', region: 'grass', x: 60, y: 72,
+      summary: 'Um jacaré de escamas douradas toma sol no fim da tarde.',
+      desc: 'Em um banco de areia no meio do pântano aparece um jacaré com brilho dourado. Ele só surge no pôr do sol e foge se você chegar fazendo barulho.',
+      steps: ['Pegue um aerobarco ou caiaque no píer do pântano.', 'Chegue ao banco de areia entre 18:00 e 20:00.', 'Desligue o motor de longe e chegue devagar.', 'Fotografe o jacaré antes que ele mergulhe.'],
+      time: { from: 18, to: 20 }, weather: 'Céu limpo', diff: 2, reward: 'Foto rara + conquista', value: 0,
+      req: 'Barco silencioso ou caiaque.', tip: 'Aproxime-se pelo lado oposto ao sol para não espantar o animal.', tags: ['Animal', 'Foto'], status: 'exemplo' },
+
+    { id: 'e5', cat: 'easter', title: 'A fita VHS esquecida', region: 'port', x: 20, y: 23,
+      summary: 'Uma locadora fechada guarda uma fita que revela uma gravação antiga.',
+      desc: 'Os fundos da locadora abandonada têm uma janela quebrada. Lá dentro, uma fita sem etiqueta toca uma gravação curta e estranha na TV da loja.',
+      steps: ['Vá até a rua comercial perto do porto.', 'Dê a volta na locadora fechada e entre pela janela dos fundos.', 'Pegue a fita sem etiqueta no balcão.', 'Coloque a fita no aparelho e assista até o fim.'],
+      time: null, weather: 'Qualquer', diff: 1, reward: 'Vídeo secreto', value: 0,
+      req: 'Nenhum.', tip: 'Assista até o último segundo: há uma imagem escondida no final.', tags: ['Vídeo', 'Interior'], status: 'exemplo' },
+
+    { id: 'e6', cat: 'easter', title: 'Rádio fantasma', region: 'ambrosia', x: 70, y: 33,
+      summary: 'Uma estação que não existe toca perto da meia-noite.',
+      desc: 'Ao dirigir pela estrada da refinaria por volta da meia-noite, o rádio do carro sintoniza sozinho uma estação fora da lista, com músicas antigas e uma voz que comenta o que você está fazendo.',
+      steps: ['Esteja em qualquer veículo com rádio na estrada da refinaria.', 'Entre 23:00 e 01:00, desligue o rádio e ligue de novo.', 'Continue dirigindo para o leste até a estação aparecer.', 'Ouça até o locutor dizer seu destino.'],
+      time: { from: 23, to: 1 }, weather: 'Qualquer', diff: 1, reward: 'Estação de rádio extra', value: 0,
+      req: 'Veículo com rádio.', tip: 'Funciona melhor em carros antigos.', tags: ['Rádio', 'Estrada'], status: 'exemplo' },
+
+    { id: 'e7', cat: 'easter', title: 'O mural que muda com a chuva', region: 'vice', x: 79, y: 74,
+      summary: 'Um grafite do bairro revela outra imagem quando molha.',
+      desc: 'O mural colorido na lateral do mercado tem uma segunda pintura escondida, que só aparece com a parede molhada. A imagem mostra o caminho para um colecionável.',
+      steps: ['Espere um dia de chuva.', 'Vá até a lateral do mercado no bairro das casas coloridas.', 'Fique de frente para o mural por alguns segundos.', 'Siga a direção indicada na imagem revelada.'],
+      time: null, weather: 'Chuva', diff: 1, reward: 'Pista de colecionável', value: 0,
+      req: 'Dia de chuva.', tip: 'A previsão do celular mostra quando vai chover.', tags: ['Arte', 'Clima'], status: 'exemplo' },
+
+    { id: 'e8', cat: 'easter', title: 'Luzes sobre o lago', region: 'ambrosia', x: 60, y: 47.5,
+      summary: 'Três luzes em formação aparecem sobre o lago de madrugada.',
+      desc: 'Da margem sul do lago, entre 03:00 e 04:00, três luzes surgem em triângulo, ficam paradas e somem em direção ao norte. Assistir à cena inteira conta como avistamento.',
+      steps: ['Chegue à margem sul do lago antes das 03:00.', 'Saia do veículo e apague os faróis.', 'Olhe para o centro do lago até as luzes surgirem.', 'Não se mexa até elas desaparecerem.'],
+      time: { from: 3, to: 4 }, weather: 'Céu limpo', diff: 2, reward: 'Avistamento registrado', value: 0,
+      req: 'Nenhum.', tip: 'Só funciona com céu limpo e lua visível.', tags: ['OVNI', 'Noite'], status: 'exemplo' },
+
+    /* ───────── Dinheiro ───────── */
+    { id: 'm1', cat: 'money', title: 'Cofre do iate afundado', region: 'keys', x: 61, y: 93.3,
+      summary: 'Um iate no fundo do mar guarda um cofre cheio.',
+      desc: 'A sudoeste da ilha, em águas rasas, há um iate de luxo naufragado. O cofre fica na cabine do capitão e precisa ser arrombado debaixo d’água.',
+      steps: ['Pegue um barco na marina mais próxima.', 'Navegue até as boias amarelas a sudoeste da ilha.', 'Mergulhe e entre pela escotilha lateral do iate.', 'Na cabine do capitão, arrombe o cofre e volte à superfície antes de o ar acabar.'],
+      time: null, weather: 'Mar calmo', diff: 3, reward: '$40.000', value: 40000,
+      req: 'Equipamento de mergulho.', tip: 'Leve um segundo tanque: o arrombamento é demorado.', tags: ['Naufrágio', 'Mergulho'], status: 'exemplo' },
+
+    { id: 'm2', cat: 'money', title: 'Maleta no telhado', region: 'vice', x: 84, y: 70,
+      summary: 'Uma maleta esquecida num telhado do centro.',
+      desc: 'No telhado de um prédio comercial há uma maleta presa ao lado da caixa d’água. Para chegar lá é preciso subir pela escada de incêndio dos fundos ou pousar de helicóptero.',
+      steps: ['Vá até o beco atrás do prédio comercial.', 'Suba pela escada de incêndio até o último andar.', 'Pule para o telhado vizinho pelo andaime.', 'Pegue a maleta ao lado da caixa d’água.'],
+      time: null, weather: 'Qualquer', diff: 2, reward: '$25.000', value: 25000,
+      req: 'Nenhum (helicóptero facilita).', tip: 'De helicóptero, pouse no telhado vizinho para não chamar a polícia.', tags: ['Telhado', 'Parkour'], status: 'exemplo' },
+
+    { id: 'm3', cat: 'money', title: 'Fardos de contrabando no mangue', region: 'grass', x: 56, y: 66,
+      summary: 'Fardos jogados de um avião ficam presos nas raízes do mangue.',
+      desc: 'Restos de uma entrega de contrabando boiam entre as raízes do mangue. São cinco fardos espalhados; cada um vale uma parte do total.',
+      steps: ['Entre no canal do mangue de aerobarco.', 'Procure os fardos embrulhados em plástico azul.', 'Recolha os cinco fardos.', 'Saia do pântano antes de os contrabandistas voltarem.'],
+      time: null, weather: 'Qualquer', diff: 2, reward: '$18.000', value: 18000,
+      req: 'Aerobarco.', tip: 'Os contrabandistas aparecem depois do terceiro fardo. Vá armado.', tags: ['Contrabando', 'Pântano'], status: 'exemplo' },
+
+    { id: 'm4', cat: 'money', title: 'Caixa eletrônico com defeito', region: 'port', x: 12, y: 25,
+      summary: 'Um caixa velho solta dinheiro uma vez por dia.',
+      desc: 'No posto de gasolina da saída da cidade há um caixa eletrônico antigo. Bater nele com o ombro faz cair notas. Volta a funcionar a cada dia do jogo.',
+      steps: ['Vá até o posto de gasolina da saída oeste.', 'Fique de frente para o caixa eletrônico.', 'Use o empurrão três vezes seguidas.', 'Pegue as notas que caírem no chão.'],
+      time: null, weather: 'Qualquer', diff: 1, reward: '$5.000 por dia', value: 5000,
+      req: 'Nenhum.', tip: 'Passe aqui sempre que for para o oeste: o dinheiro volta todo dia.', tags: ['Diário', 'Fácil'], status: 'exemplo' },
+
+    { id: 'm5', cat: 'money', title: 'Esconderijo do garimpeiro', region: 'kalaga', x: 42, y: 17,
+      summary: 'Uma lata enterrada perto de uma mina abandonada.',
+      desc: 'Na entrada da mina abandonada, uma placa velha tem números riscados. Eles são passos e direções para uma lata cheia de dinheiro enterrada ali perto.',
+      steps: ['Vá até a entrada da mina abandonada.', 'Leia a placa ao lado dos trilhos.', 'Ande os passos indicados a partir da placa.', 'Cave no ponto marcado por três pedras.'],
+      time: null, weather: 'Qualquer', diff: 2, reward: '$30.000', value: 30000,
+      req: 'Pá (vendida na loja de ferragens).', tip: 'Os passos contam a partir do poste da placa, não da entrada.', tags: ['Enterrado', 'Mina'], status: 'exemplo' },
+
+    { id: 'm6', cat: 'money', title: 'Carga caída do caminhão', region: 'ambrosia', x: 78, y: 48,
+      summary: 'De manhã cedo, um caminhão-forte capota na rodovia.',
+      desc: 'Em algumas manhãs um caminhão-forte capota na curva da rodovia e espalha malotes pela pista. Quem chegar antes da polícia fica com o dinheiro.',
+      steps: ['Esteja perto da curva da rodovia entre 06:00 e 09:00.', 'Espere o alerta de acidente no rádio.', 'Recolha os malotes espalhados pela pista.', 'Fuja antes que a polícia chegue.'],
+      time: { from: 6, to: 9 }, weather: 'Qualquer', diff: 2, reward: '$12.000', value: 12000,
+      req: 'Veículo rápido.', tip: 'Não acontece todo dia. Se não aparecer, tente no dia seguinte.', tags: ['Rodovia', 'Aleatório'], status: 'exemplo' },
+
+    { id: 'm7', cat: 'money', title: 'Fichas do cassino clandestino', region: 'vice', x: 77, y: 79,
+      summary: 'O porão de uma boate esconde um cassino com cofre.',
+      desc: 'Depois das 22:00 o porão da boate vira um cassino clandestino. O cofre do gerente fica atrás do bar e pode ser roubado de forma discreta ou na força.',
+      steps: ['Entre na boate depois das 22:00.', 'Desça pela porta de serviço atrás da cozinha.', 'Pegue o cartão de acesso no casaco pendurado no vestiário.', 'Abra o cofre atrás do bar e saia pelos fundos.'],
+      time: { from: 22, to: 4 }, weather: 'Qualquer', diff: 3, reward: '$50.000', value: 50000,
+      req: 'Roupa social para entrar sem chamar atenção.', tip: 'Do jeito discreto, ninguém liga para a polícia.', tags: ['Roubo', 'Noite'], status: 'exemplo' },
+
+    /* ───────── Veículos raros ───────── */
+    { id: 'v1', cat: 'vehicles', title: 'Supercarro da marina', region: 'vice', x: 86, y: 62,
+      summary: 'Um supercarro esportivo estacionado no píer dos iates.',
+      desc: 'No estacionamento VIP da marina aparece um supercarro de motor central, com a chave na ignição. Ele só fica lá no começo da noite, enquanto o dono janta no restaurante.',
+      steps: ['Vá à marina entre 19:00 e 23:00.', 'Entre no estacionamento VIP pela entrada de serviço.', 'Desvie dos seguranças ou distraia o manobrista.', 'Leve o carro até sua garagem.'],
+      time: { from: 19, to: 23 }, weather: 'Qualquer', diff: 2, reward: 'Supercarro', value: 0,
+      req: 'Garagem livre.', tip: 'Guardado na garagem, ele fica no seu acervo para sempre.', tags: ['Supercarro'], status: 'exemplo' },
+
+    { id: 'v2', cat: 'vehicles', title: 'Muscle car no celeiro', region: 'ambrosia', x: 56, y: 30,
+      summary: 'Um muscle car clássico coberto por uma lona.',
+      desc: 'Dentro de um celeiro trancado numa fazenda há um muscle car clássico debaixo de uma lona. A chave do cadeado fica com o fazendeiro.',
+      steps: ['Vá à fazenda com o celeiro vermelho.', 'Fale com o fazendeiro ou procure a chave na varanda.', 'Abra o cadeado do celeiro.', 'Tire a lona e saia com o carro.'],
+      time: null, weather: 'Qualquer', diff: 1, reward: 'Muscle car clássico', value: 0,
+      req: 'Nenhum.', tip: 'Ajudar o fazendeiro numa tarefa rápida garante a chave sem briga.', tags: ['Clássico'], status: 'exemplo' },
+
+    { id: 'v3', cat: 'vehicles', title: 'Lancha de corrida', region: 'keys', x: 52, y: 94.8,
+      summary: 'Uma lancha de corrida ancorada num píer particular.',
+      desc: 'Num píer particular da ilha oeste há uma lancha de corrida de dois motores. É a embarcação mais rápida da região e não tem dono por perto.',
+      steps: ['Chegue à ilha oeste por terra ou pelo mar.', 'Procure o píer de madeira atrás da casa de praia.', 'Solte as amarras e suba na lancha.'],
+      time: null, weather: 'Qualquer', diff: 1, reward: 'Lancha de corrida', value: 0,
+      req: 'Nenhum.', tip: 'Ótima para chegar rápido ao cofre do iate afundado.', tags: ['Barco'], status: 'exemplo' },
+
+    { id: 'v4', cat: 'vehicles', title: 'Hidroavião no hangar', region: 'grass', x: 68, y: 80,
+      summary: 'Um hidroavião antigo num hangar escondido no pântano.',
+      desc: 'Um hangar de madeira coberto de vegetação esconde um hidroavião que pousa na água. Para tirá-lo de lá, é preciso abrir as portas do hangar pelo lado do canal.',
+      steps: ['Siga o canal mais largo do pântano para o sul.', 'Procure o hangar coberto de cipós na margem.', 'Abra as portas pela alavanca do lado do canal.', 'Decole pela água, contra o vento.'],
+      time: null, weather: 'Sem tempestade', diff: 2, reward: 'Hidroavião', value: 0,
+      req: 'Saber pilotar avião.', tip: 'Com tempestade o avião não decola.', tags: ['Avião'], status: 'exemplo' },
+
+    { id: 'v5', cat: 'vehicles', title: 'Moto custom do bar', region: 'port', x: 30, y: 28,
+      summary: 'Uma chopper personalizada no bar de motoqueiros.',
+      desc: 'Na frente do bar de motoqueiros da orla fica uma moto chopper com pintura exclusiva. Pegar a moto faz o clube inteiro sair atrás de você.',
+      steps: ['Vá ao bar de motoqueiros na orla.', 'Espere a maioria entrar no bar.', 'Suba na moto custom e acelere para o norte.', 'Despiste o clube antes de ir para a garagem.'],
+      time: null, weather: 'Qualquer', diff: 3, reward: 'Moto chopper exclusiva', value: 0,
+      req: 'Nenhum.', tip: 'Ir para o norte, pela estrada de terra, despista as outras motos.', tags: ['Moto'], status: 'exemplo' },
+
+    { id: 'v6', cat: 'vehicles', title: 'Picape 4x4 da trilha', region: 'kalaga', x: 65, y: 9,
+      summary: 'Uma picape preparada para trilha largada num acampamento.',
+      desc: 'Num acampamento de caçadores lá no alto há uma picape 4x4 com guincho e pneus para lama. É o melhor veículo para subir a serra.',
+      steps: ['Suba a estrada de terra até o acampamento dos caçadores.', 'Procure a picape ao lado das barracas.', 'Pegue a chave pendurada no retrovisor.'],
+      time: null, weather: 'Qualquer', diff: 1, reward: 'Picape 4x4', value: 0,
+      req: 'Nenhum.', tip: 'O guincho tira outros carros da lama na trilha.', tags: ['Off-road'], status: 'exemplo' },
+
+    { id: 'v7', cat: 'vehicles', title: 'Protótipo no galpão do porto', region: 'vice', x: 82, y: 76,
+      summary: 'Um carro-conceito guardado num galpão de exportação.',
+      desc: 'Um galpão do porto guarda um protótipo pronto para ser embarcado. De madrugada só há um vigia, e o portão abre pelo painel da guarita.',
+      steps: ['Vá ao porto entre 00:00 e 05:00.', 'Entre na guarita e abra o portão pelo painel.', 'Ache o galpão com o contêiner branco aberto.', 'Leve o protótipo antes de o vigia voltar da ronda.'],
+      time: { from: 0, to: 5 }, weather: 'Qualquer', diff: 3, reward: 'Supercarro protótipo', value: 0,
+      req: 'Nenhum.', tip: 'O vigia faz a ronda em sentido horário. Entre quando ele passar o contêiner azul.', tags: ['Supercarro', 'Furtivo'], status: 'exemplo' },
+
+    { id: 'v8', cat: 'vehicles', title: 'Conversível do hotel', region: 'keys', x: 79, y: 88.5,
+      summary: 'Um conversível clássico na entrada do hotel de luxo.',
+      desc: 'Durante o dia, o manobrista do hotel deixa um conversível clássico na entrada. É o único carro do tipo na região.',
+      steps: ['Vá ao hotel de luxo entre 08:00 e 18:00.', 'Espere o manobrista entregar a chave a outro hóspede.', 'Entre no conversível enquanto o motor está ligado.'],
+      time: { from: 8, to: 18 }, weather: 'Céu limpo', diff: 1, reward: 'Conversível clássico', value: 0,
+      req: 'Nenhum.', tip: 'Em dia de chuva o carro fica na garagem fechada.', tags: ['Clássico'], status: 'exemplo' },
+
+    /* ───────── Mistérios ───────── */
+    { id: 'q1', cat: 'mystery', title: 'Luzes no pântano', region: 'grass', x: 62, y: 77,
+      summary: 'Pontos de luz flutuam sobre a água e levam a algum lugar.',
+      desc: 'De madrugada, pequenas luzes azuis aparecem sobre a água. Se você segui-las, elas mudam de direção e terminam num barco abandonado com um diário dentro.',
+      steps: ['Entre no pântano de barco entre 00:00 e 04:00.', 'Desligue os faróis para ver as luzes.', 'Siga as luzes sem se afastar mais de 20 metros.', 'Leia o diário no barco abandonado.'],
+      time: { from: 0, to: 4 }, weather: 'Qualquer', diff: 2, reward: 'Página 1 de 5 do diário', value: 0,
+      req: 'Barco.', tip: 'Se você perder as luzes de vista, elas voltam ao começo.', tags: ['Série do diário', 'Noite'], status: 'exemplo' },
+
+    { id: 'q2', cat: 'mystery', title: 'A cabana trancada', region: 'kalaga', x: 38, y: 9,
+      summary: 'Uma cabana com cinco fechaduras no meio da mata.',
+      desc: 'Escondida entre os pinheiros, há uma cabana com cinco cadeados. Cada chave está em outro ponto do mapa, e as pistas ficam nas páginas do diário.',
+      steps: ['Encontre a cabana seguindo o riacho para o norte.', 'Junte as cinco páginas do diário pelo mapa.', 'Cada página mostra onde está uma chave.', 'Volte com as cinco chaves e abra a porta.'],
+      time: null, weather: 'Qualquer', diff: 3, reward: 'Final do mistério do diário', value: 0,
+      req: 'Cinco chaves (série do diário).', tip: 'Comece pelas Luzes no pântano: é a primeira página.', tags: ['Série do diário'], status: 'exemplo' },
+
+    { id: 'q3', cat: 'mystery', title: 'O faroleiro', region: 'port', x: 7, y: 28,
+      summary: 'Alguém acende o farol desativado em noites de tempestade.',
+      desc: 'O farol da ponta oeste está desativado há anos, mas acende em noites de tempestade. Subindo até o topo, você encontra apenas um rádio ligado.',
+      steps: ['Espere uma noite de tempestade.', 'Vá até o farol da ponta oeste.', 'Suba a escada em espiral até o topo.', 'Ouça a transmissão do rádio até o fim.'],
+      time: { from: 20, to: 5 }, weather: 'Tempestade', diff: 2, reward: 'Coordenada de outro segredo', value: 0,
+      req: 'Noite com tempestade.', tip: 'A transmissão diz uma coordenada. Anote antes de descer.', tags: ['Farol', 'Clima'], status: 'exemplo' },
+
+    { id: 'q4', cat: 'mystery', title: 'Números no rádio', region: 'ambrosia', x: 82, y: 30,
+      summary: 'Uma antena velha transmite números de madrugada.',
+      desc: 'Perto da antena abandonada, o rádio pega uma voz lendo números entre 03:00 e 04:00. Os números são a senha de um bunker no mesmo terreno.',
+      steps: ['Vá até a antena abandonada.', 'Ligue o rádio de um veículo entre 03:00 e 04:00.', 'Anote a sequência de números.', 'Digite a senha no painel da porta de metal no chão.'],
+      time: { from: 3, to: 4 }, weather: 'Qualquer', diff: 2, reward: 'Acesso ao bunker', value: 0,
+      req: 'Veículo com rádio.', tip: 'A sequência muda a cada dia do jogo.', tags: ['Rádio', 'Bunker'], status: 'exemplo' },
+
+    { id: 'q5', cat: 'mystery', title: 'Túnel sob o centro', region: 'vice', x: 81, y: 68,
+      summary: 'Uma porta de manutenção do metrô leva a um túnel fora do mapa.',
+      desc: 'Uma porta enferrujada na estação de metrô dá num túnel antigo que não aparece no mapa. Lá dentro há pichações, um vagão esquecido e marcas que se repetem em outros mistérios.',
+      steps: ['Desça até a plataforma da estação central.', 'Ande pelos trilhos no sentido norte até a porta de manutenção.', 'Force a porta e siga o túnel.', 'Examine o vagão esquecido no fim.'],
+      time: null, weather: 'Qualquer', diff: 2, reward: 'Pista + colecionável', value: 0,
+      req: 'Lanterna.', tip: 'Vá quando não estiver passando trem.', tags: ['Subterrâneo'], status: 'exemplo' },
+
+    { id: 'q6', cat: 'mystery', title: 'Navio-fantasma', region: 'keys', x: 90, y: 93,
+      summary: 'Um veleiro antigo aparece no mar em madrugadas de neblina.',
+      desc: 'Ao sul das ilhas, um veleiro antigo surge na neblina e some quando você chega perto. Mas, se você o seguir de longe, ele leva até um banco de areia que não existe de dia.',
+      steps: ['Saia de barco para o mar aberto entre 01:00 e 05:00.', 'Navegue para o sul até a neblina ficar densa.', 'Siga o veleiro de longe, sem chegar perto.', 'Desembarque no banco de areia quando ele sumir.'],
+      time: { from: 1, to: 5 }, weather: 'Neblina', diff: 3, reward: 'Item lendário', value: 0,
+      req: 'Barco.', tip: 'Se você passar de 100 metros, o veleiro some e a noite acaba.', tags: ['Mar', 'Lenda'], status: 'exemplo' },
+
+    { id: 'q7', cat: 'mystery', title: 'Símbolos nas árvores', region: 'kalaga', x: 72, y: 17,
+      summary: 'Símbolos entalhados nos troncos formam um caminho.',
+      desc: 'Pela floresta há troncos com o mesmo símbolo entalhado. Vistos em ordem, apontam para uma pedra com uma inscrição e um compartimento escondido.',
+      steps: ['Encontre o primeiro tronco perto da placa do parque.', 'Procure o próximo símbolo na direção para onde ele aponta.', 'Siga os sete troncos até a pedra grande.', 'Empurre a pedra para abrir o compartimento.'],
+      time: null, weather: 'Qualquer', diff: 2, reward: 'Colecionável', value: 0,
+      req: 'Nenhum.', tip: 'De dia os entalhes aparecem bem melhor.', tags: ['Floresta'], status: 'exemplo' },
+
+    /* ───────── Eventos ───────── */
+    { id: 'ev1', cat: 'events', title: 'Racha na avenida da orla', region: 'vice', x: 78, y: 64,
+      summary: 'Corrida ilegal com apostas na avenida da praia.',
+      desc: 'Toda noite, carros tunados se juntam na avenida da orla. Pisque os faróis para entrar na corrida e aposte contra os outros pilotos.',
+      steps: ['Chegue à avenida da orla entre 22:00 e 03:00.', 'Pare perto do grupo de carros tunados.', 'Pisque os faróis para entrar.', 'Ganhe a corrida para levar o prêmio das apostas.'],
+      time: { from: 22, to: 3 }, weather: 'Sem chuva', diff: 2, reward: 'Prêmio da aposta', value: 0,
+      req: 'Carro esportivo.', tip: 'O atalho pelo estacionamento do hotel corta a terceira curva.', tags: ['Corrida', 'Noite'], status: 'exemplo' },
+
+    { id: 'ev2', cat: 'events', title: 'Assalto ao carro-forte', region: 'ambrosia', x: 72, y: 52,
+      summary: 'Uma gangue ataca um carro-forte na estrada da refinaria.',
+      desc: 'Pela manhã, uma gangue embosca um carro-forte. Você pode ajudar os guardas e ganhar uma recompensa, ou entrar no assalto e dividir o dinheiro.',
+      steps: ['Esteja na estrada da refinaria entre 09:00 e 12:00.', 'Espere o tiroteio começar.', 'Escolha um lado: ajudar os guardas ou a gangue.', 'Pegue sua parte e saia da área.'],
+      time: { from: 9, to: 12 }, weather: 'Qualquer', diff: 3, reward: 'Recompensa ou parte do roubo', value: 0,
+      req: 'Arma.', tip: 'Ajudar os guardas não dá nível de procurado.', tags: ['Escolha', 'Tiroteio'], status: 'exemplo' },
+
+    { id: 'ev3', cat: 'events', title: 'Festa na praia', region: 'keys', x: 56.5, y: 94,
+      summary: 'Uma festa noturna com DJ, fogueira e desafios.',
+      desc: 'À noite a praia da ilha central vira uma festa com DJ e fogueira. Os convidados propõem pequenos desafios (dança, bebida, corrida de jet ski) que dão dinheiro e reputação.',
+      steps: ['Vá à praia da ilha central entre 20:00 e 02:00.', 'Fale com o DJ para ver os desafios do dia.', 'Complete os desafios que quiser.', 'Fique até o fim para o show de fogos.'],
+      time: { from: 20, to: 2 }, weather: 'Sem chuva', diff: 1, reward: 'Dinheiro + reputação', value: 0,
+      req: 'Nenhum.', tip: 'A corrida de jet ski é o desafio que paga mais.', tags: ['Festa', 'Desafios'], status: 'exemplo' },
+
+    { id: 'ev4', cat: 'events', title: 'Pouso clandestino', region: 'grass', x: 65, y: 65,
+      summary: 'Um avião pequeno pousa numa pista de terra escondida.',
+      desc: 'De madrugada, um avião de contrabando pousa numa pista de terra no meio do mato. Dá para roubar a carga ou o próprio avião.',
+      steps: ['Esconda-se perto da pista de terra antes das 02:00.', 'Espere o avião pousar e a carga começar a descer.', 'Ataque a equipe ou espere eles se afastarem.', 'Fuja com a carga ou decole com o avião.'],
+      time: { from: 2, to: 5 }, weather: 'Qualquer', diff: 3, reward: 'Carga valiosa ou avião', value: 0,
+      req: 'Arma (recomendado).', tip: 'Fure os pneus do avião para ele não decolar sem você.', tags: ['Contrabando', 'Noite'], status: 'exemplo' },
+
+    { id: 'ev5', cat: 'events', title: 'Caçadores ilegais', region: 'kalaga', x: 56, y: 19,
+      summary: 'Guardas do parque pedem ajuda contra caçadores.',
+      desc: 'De manhã, um guarda-parque pede ajuda pelo rádio. Um grupo de caçadores ilegais montou armadilhas na mata, e você pode desarmá-las e entregar o grupo.',
+      steps: ['Esteja perto da sede do parque entre 06:00 e 09:00.', 'Atenda o pedido de ajuda do guarda.', 'Desarme as armadilhas marcadas.', 'Prenda ou espante os caçadores.'],
+      time: { from: 6, to: 9 }, weather: 'Qualquer', diff: 2, reward: 'Dinheiro + desconto na loja de caça', value: 0,
+      req: 'Nenhum.', tip: 'Desarme as armadilhas agachado para não ser visto.', tags: ['Caça', 'Natureza'], status: 'exemplo' },
+
+    { id: 'ev6', cat: 'events', title: 'Feira do píer', region: 'port', x: 25, y: 20,
+      summary: 'Uma feira de rua com minigames e uma barraca especial.',
+      desc: 'Durante o dia, o píer ganha barracas, roda-gigante e minigames. Uma barraca de tiro ao alvo dá um prêmio raro para quem acertar todos os alvos.',
+      steps: ['Vá ao píer entre 10:00 e 18:00.', 'Compre fichas na bilheteria.', 'Jogue o tiro ao alvo até acertar todos.', 'Troque o prêmio no balcão.'],
+      time: { from: 10, to: 18 }, weather: 'Sem chuva', diff: 1, reward: 'Prêmio raro', value: 0,
+      req: 'Algumas fichas.', tip: 'Os alvos do fundo valem mais pontos.', tags: ['Minigame', 'Dia'], status: 'exemplo' },
+
+    { id: 'ev7', cat: 'events', title: 'Leilão de apreendidos', region: 'vice', x: 83, y: 60,
+      summary: 'Leilão de carros apreendidos com preço baixo.',
+      desc: 'No pátio da polícia acontece um leilão de veículos apreendidos. Às vezes aparece um carro raro bem abaixo do preço normal.',
+      steps: ['Vá ao pátio de apreensão entre 12:00 e 15:00.', 'Fale com o leiloeiro para ver a lista do dia.', 'Dê lances até ganhar.', 'Retire o carro no portão dos fundos.'],
+      time: { from: 12, to: 15 }, weather: 'Qualquer', diff: 1, reward: 'Carro raro com desconto', value: 0,
+      req: 'Dinheiro para o lance.', tip: 'A lista muda todo dia. Vale passar sempre.', tags: ['Compra', 'Veículos'], status: 'exemplo' }
+  ]
+};

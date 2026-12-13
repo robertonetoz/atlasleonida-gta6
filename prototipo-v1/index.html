@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas Leonida</title>
+<meta name="claude:search" content="Mapa interativo de fã para GTA VI com marcadores de easter eggs, dinheiro escondido, veículos raros, mistérios e eventos. Clique numa região ou num marcador para ver descrição, horário, clima e passo a passo; filtre por categoria, região, hora e dificuldade e marque o que já encontrou. Visual ensolarado de mapa ilustrado com mar turquesa e marcadores coloridos, parecido com os mapas interativos de jogos de mundo aberto. Tem modo editor para adicionar e exportar pontos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#" id="home" aria-label="Atlas Leonida, voltar ao mapa inteiro">
+    <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+      <circle cx="20" cy="20" r="19" fill="#0fb2c6"/>
+      <circle cx="20" cy="22" r="11" fill="#ff3d7f"/>
+      <path d="M6 24h28M7 28h26M9 32h22" stroke="#0fb2c6" stroke-width="2.4"/>
+      <path d="M4 27c4-2.4 8-2.4 12 0s8 2.4 12 0 6-2 8-1" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>
+    <span><b>Atlas Leonida</b><small>Mapa de segredos de GTA VI</small></span>
+  </a>
+  <label class="search">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <input id="q" type="search" placeholder="Buscar easter eggs, carros, eventos…" autocomplete="off" aria-label="Buscar no mapa">
+    <kbd>/</kbd>
+  </label>
+  <button id="editBtn" class="btn ghost" type="button" aria-pressed="false">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    <span>Editor</span>
+  </button>
+</header>
+
+<main class="app">
+  <aside id="side" aria-label="Filtros e lista">
+    <div class="sh"><h2>Explorar</h2><button id="sideClose" class="x" type="button" aria-label="Fechar filtros">×</button></div>
+
+    <section class="prog">
+      <svg viewBox="0 0 44 44" width="56" height="56" aria-hidden="true"><circle cx="22" cy="22" r="18" class="rt"/><circle cx="22" cy="22" r="18" class="rv" id="ringV" pathLength="100"/></svg>
+      <div><b id="pTxt">0 de 0 descobertos</b><small id="mTxt"></small></div>
+    </section>
+
+    <section>
+      <div class="lh"><h3>Categorias</h3><button id="allCats" class="lnk" type="button">Mostrar todas</button></div>
+      <div id="cats"></div>
+    </section>
+
+    <section class="fl">
+      <label for="fRegion">Região<select id="fRegion"></select></label>
+      <label for="fHour">Disponível às<select id="fHour"></select></label>
+      <label for="fDiff">Dificuldade<select id="fDiff"></select></label>
+      <label class="ck"><input type="checkbox" id="fHide"> Ocultar o que já encontrei</label>
+      <label class="ck"><input type="checkbox" id="fFav"> Só meus favoritos</label>
+      <button id="clr" class="lnk" type="button">Limpar filtros</button>
+    </section>
+
+    <section class="ls">
+      <div class="lh"><h3 id="count">Resultados</h3></div>
+      <div id="list"></div>
+    </section>
+
+    <p class="note">Os pontos atuais são exemplos para mostrar como o mapa funciona. Troque pelos dados reais no modo Editor.<br>Guia de fã não oficial, sem vínculo com a Rockstar Games.</p>
+  </aside>
+
+  <div id="stage">
+    <div id="world">
+      <img id="mapImg" alt="">
+      <svg id="map" viewBox="0 0 1000 1000" preserveAspectRatio="none" role="img" aria-label="Mapa ilustrado de Leonida dividido em seis regiões"></svg>
+      <div id="pins"></div>
+    </div>
+
+    <div class="zoom ui">
+      <button id="zin" type="button" aria-label="Aproximar">+</button>
+      <button id="zout" type="button" aria-label="Afastar">−</button>
+      <button id="zfit" type="button" aria-label="Ver o mapa inteiro"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+
+    <div id="ebar" class="ui" hidden>
+      <span id="ebarTxt">Clique no mapa para adicionar um ponto</span>
+      <button id="undoBtn" class="btn sm" type="button" disabled>Desfazer</button>
+      <button id="ioBtn" class="btn sm" type="button">Dados</button>
+      <button id="exitEdit" class="btn sm dark" type="button">Sair</button>
+    </div>
+
+    <div id="tip" role="tooltip"></div>
+    <p class="mapnote">Mapa ilustrativo · posições aproximadas</p>
+    <button id="sideBtn" class="ui" type="button">Filtros e lista <b id="sideN">0</b></button>
+
+    <section id="panel" class="ui" aria-hidden="true" aria-label="Detalhes">
+      <button class="x" data-act="close" type="button" aria-label="Fechar detalhes">×</button>
+      <div id="pbody"></div>
+    </section>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+  </div>
+</main>
+
+<dialog id="fdlg" aria-labelledby="fTitle">
+  <form id="fform" method="dialog">
+    <header class="dh"><h2 id="fTitle">Novo ponto</h2><button class="x" type="button" data-close aria-label="Fechar">×</button></header>
+    <div class="grid">
+      <label for="f-cat">Categoria<select id="f-cat"></select></label>
+      <label for="f-region">Região<select id="f-region"></select></label>
+      <label class="w" for="f-title">Título<input id="f-title" required maxlength="80" placeholder="Ex.: Supercarro escondido no galpão"></label>
+      <label class="w" for="f-summary">Resumo (uma linha)<input id="f-summary" maxlength="160"></label>
+      <label class="w" for="f-desc">Descrição<textarea id="f-desc" rows="3"></textarea></label>
+      <label class="w" for="f-steps">Passo a passo (um passo por linha)<textarea id="f-steps" rows="4"></textarea></label>
+      <label for="f-from">Horário: de<select id="f-from"></select></label>
+      <label for="f-to">até<select id="f-to"></select></label>
+      <label for="f-weather">Clima<input id="f-weather" list="weathers" placeholder="Qualquer"></label>
+      <label for="f-diff">Dificuldade<select id="f-diff"><option value="1">Fácil</option><option value="2">Média</option><option value="3">Difícil</option></select></label>
+      <label for="f-reward">Recompensa<input id="f-reward" placeholder="Ex.: $25.000"></label>
+      <label for="f-value">Valor em dinheiro ($)<input id="f-value" type="number" min="0" step="100" inputmode="numeric"></label>
+      <label class="w" for="f-req">Requisitos<input id="f-req"></label>
+      <label class="w" for="f-tip">Dica<input id="f-tip"></label>
+      <label for="f-tags">Tags (separadas por vírgula)<input id="f-tags"></label>
+      <label for="f-status">Status<select id="f-status"><option value="exemplo">Não verificado</option><option value="verificado">Verificado no jogo</option></select></label>
+      <label for="f-x">Posição X (%)<input id="f-x" type="number" min="0" max="100" step="0.1" required></label>
+      <label for="f-y">Posição Y (%)<input id="f-y" type="number" min="0" max="100" step="0.1" required></label>
+    </div>
+    <datalist id="weathers"><option value="Qualquer"><option value="Céu limpo"><option value="Nublado"><option value="Chuva"><option value="Tempestade"><option value="Neblina"><option value="Sem chuva"></datalist>
+    <footer class="df"><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn" type="submit">Salvar ponto</button></footer>
+  </form>
+</dialog>
+
+<dialog id="iodlg" aria-labelledby="ioTitle">
+  <div class="io">
+    <header class="dh"><h2 id="ioTitle">Dados do mapa</h2><button class="x" type="button" data-close aria-label="Fechar">×</button></header>
+    <p>Este é o JSON com todos os pontos. Copie para guardar ou para colar no arquivo <code>data.js</code>. Para importar, cole outro JSON aqui ou escolha um arquivo.</p>
+    <textarea id="ioText" rows="12" spellcheck="false" aria-label="JSON dos pontos"></textarea>
+    <div class="row">
+      <button id="ioCopy" class="btn" type="button">Copiar JSON</button>
+      <button id="ioDown" class="btn ghost" type="button">Baixar arquivo</button>
+      <button id="ioImport" class="btn ghost" type="button">Importar do texto</button>
+      <label class="btn ghost file">Abrir arquivo .json<input id="ioFile" type="file" accept=".json,application/json"></label>
+    </div>
+    <h3>Imagem de fundo do mapa</h3>
+    <p>Troque o mapa ilustrado por uma imagem sua (por exemplo, um mapa que você tenha direito de usar). As posições continuam em porcentagem, então os pontos acompanham a imagem.</p>
+    <div class="row">
+      <label class="btn ghost file">Escolher imagem<input id="imgFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+      <button id="imgClear" class="btn ghost" type="button">Voltar ao mapa ilustrado</button>
+    </div>
+    <h3>Recomeçar</h3>
+    <div class="row"><button id="ioReset" class="btn ghost danger" type="button">Restaurar pontos originais</button></div>
+  </div>
+</dialog>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
