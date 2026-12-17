@@ -9,6 +9,8 @@ import { addIcons } from './icons';
 import { BOUNDS, colX, COLS, LL, type LngLat, MAX_BOUNDS, PH, PW, quadrant, REGION_BOX, rowY, ROWS, type Place } from './poster';
 import { addLabels, applyPalette, bldColor, DEM, labelLayers, loadWorld, type Mood, PAL, worldLayers, worldSources } from './world';
 
+const CAT_EVENTS = CAT.events.color;
+
 export type { Mood };
 
 // O MapLibre 6 processa o mapa num worker separado. Ele vai embutido como blob,
@@ -70,6 +72,13 @@ function style(): StyleSpecification {
       { id: 'bg', type: 'background', paint: { 'background-color': BG.day } },
       { id: 'grid', type: 'line', source: 'grid', layout: { visibility: 'none' },
         paint: { 'line-color': '#173a44', 'line-opacity': 0.45, 'line-width': 1, 'line-dasharray': [5, 4] } },
+      // anel pulsando em volta dos eventos ao vivo (animado em pulse())
+      { id: 'spots-live', type: 'circle', source: 'spots', filter: ['==', ['get', 'live'], true],
+        paint: { 'circle-radius': 12, 'circle-color': CAT_EVENTS, 'circle-opacity': 0.2, 'circle-stroke-width': 3,
+          'circle-stroke-color': '#ff5a00', 'circle-stroke-opacity': 0.9, 'circle-pitch-alignment': 'viewport',
+          // sem transição: o pulso troca os valores ~24 vezes por segundo
+          'circle-radius-transition': { duration: 0 }, 'circle-opacity-transition': { duration: 0 },
+          'circle-stroke-opacity-transition': { duration: 0 } } },
       { id: 'spots', type: 'symbol', source: 'spots',
         layout: { 'icon-image': ['get', 'icon'], 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'symbol-sort-key': ['get', 'y'],
           'icon-size': ['interpolate', ['linear'], ['zoom'], 6, 0.46, 7.5, 0.6, 9, 0.86, 10.5, 1.02] },
@@ -159,12 +168,13 @@ export const MapView = forwardRef<MapApi, Props>(function MapView({ spots, selec
             'fill-extrusion-color': bldColor(p),
             'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 7, 0, 8, ['get', 'h']],
             'fill-extrusion-opacity': 0.95, 'fill-extrusion-vertical-gradient': true
-          } }, 'spots');
+          } }, 'spots-live');
         await addLabels(m, p);
-        for (const l of labelLayers) m.addLayer(l, 'spots');
+        for (const l of labelLayers) m.addLayer(l, 'spots-live');
       } catch (e) { console.error('[mapa]', e); }
       ready.current = true;
       pushSpots();
+      pulse(m);
       waiting.current.splice(0).forEach(f => { try { f(); } catch (e) { console.error('[mapa]', e); } });
     });
 
@@ -200,6 +210,25 @@ export const MapView = forwardRef<MapApi, Props>(function MapView({ spots, selec
     return () => { ro.disconnect(); m.remove(); map.current = null; ready.current = false; waiting.current = []; };
   }, []);
 
+  /** Faz o anel dos eventos ao vivo crescer e sumir, num ciclo de 1,8 s (~24 quadros por segundo). */
+  function pulse(m: MLMap) {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let last = 0;
+    const tick = (now: number) => {
+      if (map.current !== m) return;
+      requestAnimationFrame(tick);
+      if (now - last < 42 || document.hidden || !m.getLayer('spots-live')) return;
+      last = now;
+      const z = m.getZoom();
+      const base = z < 7 ? 8 : z < 9 ? 8 + (z - 7) * 3.5 : 15;
+      const t = still ? 0.3 : (now % 1800) / 1800;
+      m.setPaintProperty('spots-live', 'circle-radius', base * (1 + t * 0.9));
+      m.setPaintProperty('spots-live', 'circle-stroke-opacity', Math.pow(1 - t, 1.3));
+      m.setPaintProperty('spots-live', 'circle-opacity', 0.28 * (1 - t));
+    };
+    requestAnimationFrame(tick);
+  }
+
   function pushSpots() {
     const m = map.current; if (!m || !ready.current) return;
     const src = m.getSource('spots') as GeoJSONSource | undefined; if (!src) return;
@@ -207,7 +236,7 @@ export const MapView = forwardRef<MapApi, Props>(function MapView({ spots, selec
       type: 'FeatureCollection',
       features: latest.current.spots.map(({ spot, found, dim }) => ({
         type: 'Feature', geometry: { type: 'Point', coordinates: LL(spot.x, spot.y) },
-        properties: { id: spot.id, icon: found ? spot.cat + '-ok' : spot.cat, dim, y: spot.y }
+        properties: { id: spot.id, icon: found ? spot.cat + '-ok' : spot.cat, dim, y: spot.y, live: spot.cat === 'events' && !dim && !found }
       }))
     });
   }

@@ -17,7 +17,12 @@ export const KINDS: Kind[] = [
   { id: 'mystery.sobre', cat: 'mystery', name: 'Sobrenatural' },
   { id: 'mystery.criatura', cat: 'mystery', name: 'Criaturas' },
   { id: 'mystery.conspira', cat: 'mystery', name: 'Conspirações e bunkers' },
-  { id: 'events.encontro', cat: 'events', name: 'Encontros aleatórios' },
+  { id: 'mystery.mar', cat: 'mystery', name: 'Fundo do mar' },
+  { id: 'events.dinheiro', cat: 'events', name: 'Assaltos e dinheiro na rua' },
+  { id: 'events.estranho', cat: 'events', name: 'Estranhos e missões escondidas' },
+  { id: 'events.desafio', cat: 'events', name: 'Desafios e apostas' },
+  { id: 'events.perigo', cat: 'events', name: 'Emboscadas e perigos' },
+  { id: 'events.encontro', cat: 'events', name: 'Cenas e encontros' },
   { id: 'events.resgate', cat: 'events', name: 'Resgates e acidentes' }
 ];
 export const KIND = Object.fromEntries(KINDS.map(k => [k.id, k])) as Record<string, Kind>;
@@ -43,6 +48,7 @@ const FALLBACK: Record<CatId, string> = {
 };
 
 export function kindOf(s: Spot): string {
+  if (s.kind) return s.kind;
   if (BY_ID[s.id]) return BY_ID[s.id];
   if (s.cat === 'money' && s.codes?.length) return 'money.cofre';
   return FALLBACK[s.cat];

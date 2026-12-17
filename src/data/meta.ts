@@ -41,7 +41,18 @@ export const SOURCES: Record<SourceId, { n: string; u: string }> = {
   ol: { n: 'OutputLag', u: 'https://outputlag.com/guides/gta-6-money-stash-locations/' },
   cm: { n: 'GTA6 Collectibles Map', u: 'https://gta6collectiblesmap.com/articles/gta-6-hidden-money-locations' },
   wk: { n: 'GTA Wiki', u: 'https://gta.wiki/w/Random_Events_in_GTA_VI' },
-  gs: { n: 'GTA Scoop', u: 'https://gtascoop.com/guides/gta-6-random-encounters/' }
+  gs: { n: 'GTA Scoop', u: 'https://gtascoop.com/guides/gta-6-random-encounters/' },
+  gg: { n: 'GTA6 Guides', u: 'https://gta6guides.cc/guides/gta-6-random-events/' },
+  gp: { n: 'GTA6 GPS', u: 'https://gta6gps.com/map/game/random-events' },
+  gt: { n: 'GTA-Top', u: 'https://gta-top.com/en/gta-6/random-events' },
+  gv: { n: 'GTA VI Off Air', u: 'https://gtavioffair.com/gta-6-random-events/' },
+  tp: { n: 'TPose Gaming', u: 'https://tposegaming.com/gta-6-random-events/' },
+  gw: { n: 'GTA Town', u: 'https://gtatown.com/map/random-events' },
+  ee: { n: 'Every Easter Egg', u: 'https://everyeasteregg.com/' },
+  gx: { n: 'GTA Side', u: 'https://gtaside.com/tips/gta6/easter-eggs/' },
+  vc: { n: 'VICE', u: 'https://www.vice.com/en/article/creepiest-gta-6-easter-eggs/' },
+  vt: { n: 'Vice City Times', u: 'https://vicecitytimes.com/news/gta-6-easter-eggs-found-so-far/' },
+  pp: { n: 'PowerPyx', u: 'https://powerpyx.com/gta-6-all-underwater-discoveries-locations' }
 };
 
 export const CONF: Record<Conf, { label: string; note: string }> = {

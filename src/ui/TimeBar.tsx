@@ -17,6 +17,7 @@ export function TimeBar({ spots, on, h, set }: Props) {
   const max = Math.max(1, ...cols);
   const now = on ? spots.filter(s => avail(s, h)).length : spots.length;
   const night = h >= 20 || h < 6;
+  const live = spots.filter(s => s.cat === 'events' && (!on || avail(s, h))).length;
   return (
     <div className={on ? 'timebar on' : 'timebar'}>
       <button className="tb-toggle" aria-pressed={on} onClick={() => set({ on: !on, h })}>
@@ -35,6 +36,7 @@ export function TimeBar({ spots, on, h, set }: Props) {
       <div className="tb-read" aria-live="polite">
         <strong>{on ? `${pad2(h)}:00` : '--:--'}</strong>
         <small>{on ? `${now} ${now === 1 ? 'disponível' : 'disponíveis'} ${night ? 'à noite' : 'de dia'}` : `${now} ${now === 1 ? 'ponto' : 'pontos'}`}</small>
+        <small className="tb-live"><i aria-hidden="true" />{live} {live === 1 ? 'evento ao vivo' : 'eventos ao vivo'}</small>
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 import type { Spot } from '../types';
+import { MORE } from './more';
 
 /*
   Pontos de GTA VI levantados em guias de fãs publicados entre 19/11 e 06/12/2026.
@@ -6,7 +7,7 @@ import type { Spot } from '../types';
   o campo "area" traz o nome real do lugar no jogo, que é o que o jogador procura no mapa oficial.
   conf: alta = 2+ fontes concordam · media = uma fonte detalhada · baixa = fonte resumida/incompleta.
 */
-export const SPOTS: Spot[] = [
+const BASE: Spot[] = [
   /* ═══════════ EASTER EGGS ═══════════ */
   { id: "ovo-da-torre", cat: "easter", title: "O ovo da torre de rádio", area: "Bluegrass Radio Mast, South Vice-Dale County", region: "vice", x: 1502, y: 2351,
     summary: "Um ninho cheio de ovos no topo da torre de rádio mais alta do sul de Vice-Dale.",
@@ -595,3 +596,5 @@ export const SPOTS: Spot[] = [
     time: null, diff: 1, reward: "Cerca de $1.000 em drogas.", value: 1000,
     conf: "baixa", src: ["cm"] }
 ];
+
+export const SPOTS: Spot[] = [...BASE, ...MORE];

@@ -1,11 +1,14 @@
 export type CatId = 'easter' | 'money' | 'vehicles' | 'mystery' | 'events';
 export type RegionId = 'port' | 'kalaga' | 'ambrosia' | 'grass' | 'vice' | 'keys';
 export type Conf = 'alta' | 'media' | 'baixa';
-export type SourceId = 'fx' | 'rb' | 'at' | 'gc' | 'gm' | 'gf' | 'ol' | 'cm' | 'wk' | 'gs';
+export type SourceId = 'fx' | 'rb' | 'at' | 'gc' | 'gm' | 'gf' | 'ol' | 'cm' | 'wk' | 'gs'
+  | 'gg' | 'gp' | 'gt' | 'gv' | 'tp' | 'gw' | 'ee' | 'gx' | 'vc' | 'vt' | 'pp';
 
 export interface Spot {
   id: string;
   cat: CatId;
+  /** Subcategoria (ver KINDS). Sem ela, kindOf() deduz pelo id. */
+  kind?: string;
   title: string;
   /** Bairro, condado ou ponto de referência real do jogo */
   area: string;
