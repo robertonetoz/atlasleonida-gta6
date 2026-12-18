@@ -101,7 +101,7 @@ export function Sidebar({ filters, setFilters, visible, found, favs, sel, onPick
                     <header>
                       <button className="grp-name" onClick={() => setClosed(l => folded ? l.filter(x => x !== c.id) : [...l, c.id])} aria-expanded={!folded}
                         onDoubleClick={() => soloCat(c.id)} title="Clique para abrir ou fechar. Duplo clique mostra só esta categoria.">
-                        <span className="grp-ic"><CatIcon cat={c.id} size={18} /></span>
+                        <span className="grp-ic" data-shape={c.id}><CatIcon cat={c.id} size={17} /></span>
                         <b>{c.name}</b>
                         <span className="grp-ct">{got}<small>/{all.length}</small></span>
                       </button>
@@ -117,7 +117,7 @@ export function Sidebar({ filters, setFilters, visible, found, favs, sel, onPick
                         <div key={k.id} className={`kind${kOn ? '' : ' off'}${open ? ' open' : ''}`}>
                           <div className="kind-row">
                             <button className="kind-tg" aria-pressed={kOn} onClick={() => toggleKind(k.id)}>
-                              <span className="kind-dot" />
+                              <span className="kind-dot" data-shape={c.id} />
                               <span className="kind-nm">{k.name}</span>
                               <span className="kind-ct">{g}/{list.length}</span>
                             </button>

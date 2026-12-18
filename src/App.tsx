@@ -42,11 +42,16 @@ export default function App() {
   const mapSpots = useMemo(() => base.map(s => ({ spot: s, found: found.has(s.id), dim: hour.on && !avail(s, hour.h) })), [base, found, hour]);
   const selected = useMemo(() => SPOTS.find(s => s.id === selId) ?? null, [selId]);
   const open = !!(selected || regionId);
+  const clock = hour.on ? hour.h + 0.5 : 12.5;
   const mood: Mood = !hour.on ? 'day' : hour.h >= 20 || hour.h < 5 ? 'night' : hour.h >= 17 || hour.h < 7 ? 'dusk' : 'day';
 
-  /* Abertura em 3D: a câmera desce inclinada sobre Leonida (uma vez, se não abriu por link) */
+  /* Abertura em 3D: sobrevoo de Vice City até ver Leonida inteira (se não abriu por link) */
+  const [intro, setIntro] = useState(false);
   useEffect(() => {
-    if (view.three && !location.hash) api.current?.intro();
+    if (!view.three || location.hash || calm) return;
+    let id = 0;
+    api.current?.intro(() => { setIntro(true); id = window.setTimeout(() => setIntro(false), 3400); });
+    return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -146,9 +151,18 @@ export default function App() {
         <footer className="panel-foot">GTA VI e o logotipo são marcas da Rockstar Games. Mapa desenhado pelo Atlas a partir do pôster oficial de Leonida.</footer>
       </aside>
 
-      <main className="stage">
-        <MapView ref={api} spots={mapSpots} selected={selected} grid={grid.on} three={view.three} towers={view.towers} mood={mood}
+      <main className="stage" onPointerDown={() => intro && setIntro(false)}>
+        <MapView ref={api} spots={mapSpots} selected={selected} grid={grid.on} three={view.three} towers={view.towers} clock={clock}
           pad={pad} onSpot={openSpot} onClear={clear} onBearing={setBearing} />
+
+        <AnimatePresence>
+          {intro && (
+            <motion.div className="intro" aria-hidden="true" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }}>
+              <small>Bem-vindo a</small><b>Leonida</b>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {!side && (
           <button className="opener" onClick={() => setSide(true)}>

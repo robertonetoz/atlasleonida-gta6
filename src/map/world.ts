@@ -75,6 +75,55 @@ export const PAL: Record<Mood, Palette> = {
   }
 };
 
+/* ───── Dia e noite contínuos: a paleta é misturada hora a hora entre noite, pôr do sol e dia ───── */
+type RGBA = [number, number, number, number];
+function parse(c: string): RGBA {
+  if (c[0] === '#') {
+    const h = c.length === 4 ? c.slice(1).split('').map(x => x + x).join('') : c.slice(1, 7);
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), 1];
+  }
+  const n = c.match(/[\d.]+/g)!.map(Number);
+  return [n[0], n[1], n[2], n[3] ?? 1];
+}
+const fmt = ([r, g, b, a]: RGBA) => `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${+a.toFixed(3)})`;
+export function mixColor(a: string, b: string, t: number) {
+  const x = parse(a), y = parse(b);
+  return fmt(x.map((v, i) => v + (y[i] - v) * t) as RGBA);
+}
+function mixAny<T>(a: T, b: T, t: number): T {
+  if (typeof a === 'number' && typeof b === 'number') return (a + (b - a) * t) as T;
+  if (typeof a === 'string' && typeof b === 'string') return (a === b ? a : mixColor(a, b, t)) as T;
+  if (Array.isArray(a) && Array.isArray(b)) return a.map((v, i) => mixAny(v, b[i], t)) as T;
+  if (a && b && typeof a === 'object') {
+    const o: Record<string, unknown> = {};
+    for (const k of Object.keys(a)) o[k] = mixAny((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k], t);
+    return o as T;
+  }
+  return t < 0.5 ? a : b;
+}
+
+/** Hora (0–24, com fração) → paleta. Madrugada escura, aurora e pôr do sol rosados, dia claro. */
+const KEYS: [number, Mood][] = [[0, 'night'], [4.6, 'night'], [6, 'dusk'], [7.6, 'day'], [16, 'day'], [18, 'dusk'], [19.8, 'night'], [24, 'night']];
+const BGS: Record<Mood, string> = { day: '#0b5d72', dusk: '#2a2a5e', night: '#030817' };
+function at<T>(h: number, pick: (m: Mood) => T): T {
+  const x = ((h % 24) + 24) % 24;
+  for (let i = 1; i < KEYS.length; i++) {
+    const [h1, m1] = KEYS[i], [h0, m0] = KEYS[i - 1];
+    if (x <= h1) {
+      const t = (x - h0) / (h1 - h0), e = t * t * (3 - 2 * t);
+      return m0 === m1 ? pick(m0) : mixAny(pick(m0), pick(m1), e);
+    }
+  }
+  return pick('night');
+}
+export const paletteAt = (h: number): Palette => at(h, m => PAL[m]);
+export const bgAt = (h: number): string => at(h, m => BGS[m]);
+/** Cor do céu de cada hora, clara o bastante para aparecer na barra de horário escura. */
+const TINT: Record<Mood, string> = { day: '#7fd3e8', dusk: '#ff7a59', night: '#6d5bd8' };
+export const skyTint = (h: number): string => at(h, m => TINT[m]);
+/** 0 de dia, 1 de noite: decide a cor do texto dos nomes no mapa. */
+export const darkness = (h: number): number => at(h, m => (m === 'night' ? 1 : m === 'dusk' ? 0.35 : 0));
+
 export async function loadWorld(): Promise<World> {
   const r = await fetch(new URL('world.json', document.baseURI));
   if (!r.ok) throw new Error('Não deu para carregar o mapa (world.json ' + r.status + ')');
@@ -193,7 +242,8 @@ export async function addLabels(m: MLMap, p: Palette) {
     (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = track + 'px';
     g.lineJoin = 'round'; g.lineWidth = big ? 5 : 3.5; g.strokeStyle = p.halo;
     g.strokeText(text, 6, h / 2 + 1);
-    g.fillStyle = nat ? (p.label === '#f4ecff' ? '#9fe9ff' : '#1f6f74') : p.label;
+    const lightText = parse(p.label).slice(0, 3).reduce((a, b) => a + b, 0) > 500;
+    g.fillStyle = nat ? (lightText ? '#9fe9ff' : '#1f6f74') : p.label;
     g.fillText(text, 6, h / 2 + 1);
     const data = g.getImageData(0, 0, c.width, c.height);
     const id = 'lbl-' + i;

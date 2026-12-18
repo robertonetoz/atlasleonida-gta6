@@ -2,7 +2,7 @@ import { CAT, CONF, DIFF, RG, SOURCES } from '../data/meta';
 import { KIND, kindOf } from '../data/kinds';
 import { fmtTime, pad2 } from '../lib';
 import { quadrant } from '../map/poster';
-import type { RegionId, Spot } from '../types';
+import type { Conf, RegionId, Spot } from '../types';
 import { CatIcon, Ico } from './Icon';
 
 interface Props {
@@ -32,24 +32,41 @@ function Track({ spot, hour }: { spot: Spot; hour: number | null }) {
   );
 }
 
+/** Carimbo do correio: diz se o ponto foi confirmado e por quantas fontes. */
+function Postmark({ conf, n }: { conf: Conf; n: number }) {
+  const label = `${CONF[conf].label} ✦ ${n === 1 ? '1 fonte' : `${n} fontes`} ✦ `;
+  return (
+    <svg className="postmark" viewBox="0 0 190 100" role="img" aria-label={`${CONF[conf].label}, ${n === 1 ? '1 fonte' : `${n} fontes`}`}>
+      <defs><path id="pm-ring" d="M140 50m-35 0a35 35 0 1 1 70 0a35 35 0 1 1-70 0" /></defs>
+      {[30, 42, 54, 66].map(y => <path key={y} d={`M4 ${y}q10-7 20 0t20 0t20 0t20 0t20 0`} />)}
+      <circle cx="140" cy="50" r="46" /><circle cx="140" cy="50" r="25" />
+      <text><textPath href="#pm-ring" textLength="216" lengthAdjust="spacingAndGlyphs">{label.toUpperCase()}</textPath></text>
+      <text className="pm-mid" x="140" y="55" textAnchor="middle">{n}</text>
+    </svg>
+  );
+}
+
 export function Detail({ spot, found, fav, hour, onFound, onFav, onLink, onCopy, onClose, onRegion }: Props) {
   const c = CAT[spot.cat], conf = CONF[spot.conf];
   return (
     <>
-      <header className="sheet-head">
-        <div className="sheet-kicker"><CatIcon cat={spot.cat} size={16} />{c.name}</div>
+      <header className="sheet-head postcard">
+        <div className="sheet-kicker">{c.name}</div>
         <button className="icon-btn close" onClick={onClose} aria-label="Fechar"><Ico name="close" /></button>
+        <span className="stamp" aria-hidden="true">
+          <span className="stamp-in">
+            <span className="stamp-shape" data-shape={spot.cat}><CatIcon cat={spot.cat} size={20} /></span>
+            <b>{quadrant(spot.x, spot.y)}</b>
+          </span>
+        </span>
         <h2>{spot.title}</h2>
         <button className="sheet-area" onClick={() => onRegion(spot.region)} title="Ver a região">{spot.area}<em>em {RG[spot.region].name}</em></button>
+        <Postmark conf={spot.conf} n={spot.src.length} />
       </header>
 
       <div className="sheet-body">
-        <div className={`conf conf-${spot.conf}`}>
-          <b>{conf.label}</b>
-          <span>{spot.src.length === 1 ? '1 fonte' : `${spot.src.length} fontes`}. {conf.note}</span>
-        </div>
-
         <p className="lead">{spot.summary}</p>
+        <p className={`conf-note conf-${spot.conf}`}><b>{conf.label}.</b> {conf.note}</p>
 
         <dl className="facts">
           <div><dt>Quadrante no pôster</dt><dd className="quad">{quadrant(spot.x, spot.y)}</dd></div>
