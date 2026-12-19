@@ -28,13 +28,16 @@ const PATHS = {
   eyeoff: 'M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c5.9 0 9.5 6 9.5 6a16 16 0 0 1-2.6 3.2M6.3 7.6A16 16 0 0 0 2.5 12s3.6 6 9.5 6a9 9 0 0 0 4.1-1',
   chev: 'M9 6l6 6-6 6',
   grid: 'M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16',
+  route: 'M6 15.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5zM18 3.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5zM8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5',
+  play: 'M8 5.5v13l10.5-6.5z',
+  pause: 'M9 6v12M15 6v12',
   menu: 'M4 6h16M4 12h16M4 18h10',
   side: 'M4 4h16v16H4zM10 4v16',
   city: 'M3 21h18M5 21V10h5v11M10 21V4h6v17M16 21v-8h4v8M12.5 7.5h1M12.5 11h1M12.5 14.5h1M7 13h1M7 16.5h1'
 } as const;
 
 export function Ico({ name, size = 18 }: { name: keyof typeof PATHS; size?: number }) {
-  const filled = name === 'star' || name === 'pin';
+  const filled = name === 'star' || name === 'pin' || name === 'play';
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
       <path d={PATHS[name]} fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />

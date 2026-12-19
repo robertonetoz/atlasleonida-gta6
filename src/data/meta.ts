@@ -11,7 +11,11 @@ export const CATS: Category[] = [
   { id: 'mystery', name: 'Mistérios', short: 'Mistérios', color: '#8b6cff',
     icon: 'M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6zM12 9.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 1 0 0-5.6z' },
   { id: 'events', name: 'Eventos', short: 'Eventos', color: '#ff7a1f',
-    icon: 'M13 2.5 5.5 13.5H11l-1 8 7.5-11H12z' }
+    icon: 'M13 2.5 5.5 13.5H11l-1 8 7.5-11H12z' },
+  { id: 'weapons', name: 'Armas únicas', short: 'Armas', color: '#e2383f',
+    icon: 'M12 5.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM12 2.5v6M12 15.5v6M2.5 12h6M15.5 12h6' },
+  { id: 'hunt', name: 'Animais lendários', short: 'Animais', color: '#2fa35a',
+    icon: 'M12 12.5c-2.6 0-5 2.6-5 4.8 0 1.6 1.2 2.4 2.6 2.4 1 0 1.5-.5 2.4-.5s1.4.5 2.4.5c1.4 0 2.6-.8 2.6-2.4 0-2.2-2.4-4.8-5-4.8zM5 11.2v.6M9.2 6.2v1M14.8 6.2v1M19 11.2v.6' }
 ];
 export const CAT = Object.fromEntries(CATS.map(c => [c.id, c])) as Record<CatId, Category>;
 
@@ -52,7 +56,12 @@ export const SOURCES: Record<SourceId, { n: string; u: string }> = {
   gx: { n: 'GTA Side', u: 'https://gtaside.com/tips/gta6/easter-eggs/' },
   vc: { n: 'VICE', u: 'https://www.vice.com/en/article/creepiest-gta-6-easter-eggs/' },
   vt: { n: 'Vice City Times', u: 'https://vicecitytimes.com/news/gta-6-easter-eggs-found-so-far/' },
-  pp: { n: 'PowerPyx', u: 'https://powerpyx.com/gta-6-all-underwater-discoveries-locations' }
+  pp: { n: 'PowerPyx', u: 'https://powerpyx.com/gta-6-all-underwater-discoveries-locations' },
+  ga: { n: 'GamesFuze, animais', u: 'https://gamesfuze.com/guides/every-legendary-animal-location-in-gta-6/' },
+  gy: { n: 'GamesFuze, armas', u: 'https://gamesfuze.com/locations/gta-6-best-free-weapons-locations-you-actually-keep/' },
+  bb: { n: 'Beebom', u: 'https://beebom.com/gta-6-legendary-weapons/' },
+  th: { n: 'The Game Haus', u: 'https://thegamehaus.com/gta-6/all-gta-6-unique-weapons-locations-how-to-find-them/2026/11/23/' },
+  rn: { n: 'Roonby', u: 'https://roonby.com/2026/12/17/gta-6-unique-weapon-locations-guide-all-21-weapons-and-their-stats/' }
 };
 
 export const CONF: Record<Conf, { label: string; note: string }> = {

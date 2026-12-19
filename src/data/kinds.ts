@@ -23,7 +23,11 @@ export const KINDS: Kind[] = [
   { id: 'events.desafio', cat: 'events', name: 'Desafios e apostas' },
   { id: 'events.perigo', cat: 'events', name: 'Emboscadas e perigos' },
   { id: 'events.encontro', cat: 'events', name: 'Cenas e encontros' },
-  { id: 'events.resgate', cat: 'events', name: 'Resgates e acidentes' }
+  { id: 'events.resgate', cat: 'events', name: 'Resgates e acidentes' },
+  { id: 'weapons.longa', cat: 'weapons', name: 'Fuzis e precisão' },
+  { id: 'weapons.curta', cat: 'weapons', name: 'Revólveres, SMGs e escopetas' },
+  { id: 'hunt.predador', cat: 'hunt', name: 'Predadores' },
+  { id: 'hunt.outro', cat: 'hunt', name: 'Outros animais' }
 ];
 export const KIND = Object.fromEntries(KINDS.map(k => [k.id, k])) as Record<string, Kind>;
 
@@ -44,7 +48,8 @@ const BY_ID: Record<string, string> = {
   'resgate-jetski': 'events.resgate', 'carros-quebrados': 'events.resgate', 'avioes-caidos': 'events.resgate'
 };
 const FALLBACK: Record<CatId, string> = {
-  easter: 'easter.seg', money: 'money.esc', vehicles: 'vehicles.especial', mystery: 'mystery.conspira', events: 'events.encontro'
+  easter: 'easter.seg', money: 'money.esc', vehicles: 'vehicles.especial', mystery: 'mystery.conspira', events: 'events.encontro',
+  weapons: 'weapons.longa', hunt: 'hunt.outro'
 };
 
 export function kindOf(s: Spot): string {

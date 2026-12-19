@@ -5,7 +5,8 @@ import type { CatId } from '../types';
 const SIZE = 44, PR = 2;
 
 /* Cada categoria tem um formato próprio, para ser reconhecida de longe e sem depender só da cor:
-   easter = círculo, dinheiro = quadrado, veículos = hexágono, mistérios = losango, eventos = triângulo (sinal de alerta). */
+   easter = círculo, dinheiro = quadrado, veículos = hexágono, mistérios = losango, eventos = triângulo (sinal de alerta),
+   armas = pentágono, animais = escudo. */
 type Shape = { path(r: number): Path2D; r: number; dy: number; icon: number };
 const poly = (pts: [number, number][]) => (r: number) => {
   const p = new Path2D();
@@ -22,7 +23,9 @@ export const SHAPES: Record<CatId, Shape> = {
   money: { path: r => { const p = new Path2D(); p.roundRect(-r, -r, 2 * r, 2 * r, r * 0.28); return p; }, r: 0.5, dy: 0, icon: 0.36 },
   vehicles: { path: ngon(6, 0), r: 0.62, dy: 0, icon: 0.36 },
   mystery: { path: ngon(4, -Math.PI / 2), r: 0.7, dy: 0, icon: 0.32 },
-  events: { path: ngon(3, -Math.PI / 2), r: 0.7, dy: 0.17, icon: 0.27 }
+  events: { path: ngon(3, -Math.PI / 2), r: 0.7, dy: 0.17, icon: 0.27 },
+  weapons: { path: ngon(5, -Math.PI / 2), r: 0.64, dy: 0.04, icon: 0.36 },
+  hunt: { path: poly([[-0.9, -0.85], [0.9, -0.85], [0.9, 0.15], [0, 1], [-0.9, 0.15]]), r: 0.62, dy: 0, icon: 0.36 }
 };
 
 /** Marcador de uma categoria: contorno creme, borda escura, formato na cor da categoria e ícone branco. */
@@ -63,7 +66,7 @@ export function addIcons(map: MLMap) {
 /* ───── Grupos de pontos (clusters) ─────
    O id da imagem leva a contagem por categoria ("cl-3-0-2-1-5"); a imagem é desenhada na hora em que o mapa pede:
    um anel dividido nas cores das categorias, com o total no meio. */
-export const CLUSTER_ORDER: CatId[] = ['easter', 'money', 'vehicles', 'mystery', 'events'];
+export const CLUSTER_ORDER: CatId[] = ['easter', 'money', 'vehicles', 'mystery', 'events', 'weapons', 'hunt'];
 const CS = 64;
 
 function drawCluster(counts: number[]): ImageData {

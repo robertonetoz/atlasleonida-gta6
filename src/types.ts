@@ -1,8 +1,8 @@
-export type CatId = 'easter' | 'money' | 'vehicles' | 'mystery' | 'events';
+export type CatId = 'easter' | 'money' | 'vehicles' | 'mystery' | 'events' | 'weapons' | 'hunt';
 export type RegionId = 'port' | 'kalaga' | 'ambrosia' | 'grass' | 'vice' | 'keys';
 export type Conf = 'alta' | 'media' | 'baixa';
 export type SourceId = 'fx' | 'rb' | 'at' | 'gc' | 'gm' | 'gf' | 'ol' | 'cm' | 'wk' | 'gs'
-  | 'gg' | 'gp' | 'gt' | 'gv' | 'tp' | 'gw' | 'ee' | 'gx' | 'vc' | 'vt' | 'pp';
+  | 'gg' | 'gp' | 'gt' | 'gv' | 'tp' | 'gw' | 'ee' | 'gx' | 'vc' | 'vt' | 'pp' | 'ga' | 'gy' | 'bb' | 'th' | 'rn';
 
 export interface Spot {
   id: string;

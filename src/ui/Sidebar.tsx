@@ -1,16 +1,22 @@
 import { useMemo, useState, type CSSProperties } from 'react';
 import { KINDS, kindOf } from '../data/kinds';
 import { CATS, DIFF, REGIONS } from '../data/meta';
-import { SPOTS } from '../data/spots';
 import { norm, type Filters } from '../lib';
 import { PLACES, quadrant, type Place } from '../map/poster';
 import type { CatId, RegionId, Spot } from '../types';
 import { CatIcon, Ico } from './Icon';
+import { RoutePanel, type RouteFrom } from './RoutePanel';
 import { Row } from './Row';
 
-type Tab = 'cats' | 'regions' | 'filters';
+type Tab = 'cats' | 'regions' | 'filters' | 'route';
 
 interface Props {
+  /** essenciais ou tudo: base das contagens */
+  pool: Spot[];
+  route: Spot[];
+  onPlan(from: RouteFrom, n: number): void;
+  onClearRoute(): void;
+  onShowRoute(): void;
   filters: Filters;
   setFilters(f: (p: Filters) => Filters): void;
   visible: Spot[];
@@ -24,14 +30,14 @@ interface Props {
 }
 
 const ALL_KINDS = KINDS.map(k => k.id);
-const KIND_SPOTS = Object.fromEntries(KINDS.map(k => [k.id, SPOTS.filter(s => kindOf(s) === k.id)]));
 
-export function Sidebar({ filters, setFilters, visible, found, favs, sel, onPick, onPlace, onRegion, onReset }: Props) {
+export function Sidebar({ pool, route, onPlan, onClearRoute, onShowRoute, filters, setFilters, visible, found, favs, sel, onPick, onPlace, onRegion, onReset }: Props) {
   const [tab, setTab] = useState<Tab>('cats');
   const [closed, setClosed] = useState<string[]>([]);
   const [openKind, setOpenKind] = useState<string | null>(null);
   const set = <K extends keyof Filters>(k: K, v: Filters[K]) => setFilters(p => ({ ...p, [k]: v }));
   const hidden = new Set(filters.hidden);
+  const kindSpots = useMemo(() => Object.fromEntries(KINDS.map(k => [k.id, pool.filter(s => kindOf(s) === k.id)])), [pool]);
 
   const toggleKind = (id: string) => setFilters(p => ({ ...p, hidden: p.hidden.includes(id) ? p.hidden.filter(h => h !== id) : [...p.hidden, id] }));
   const toggleCat = (cat: CatId) => {
@@ -82,7 +88,10 @@ export function Sidebar({ filters, setFilters, visible, found, favs, sel, onPick
             <button role="tab" aria-selected={tab === 'cats'} onClick={() => setTab('cats')}>Categorias</button>
             <button role="tab" aria-selected={tab === 'regions'} onClick={() => setTab('regions')}>Regiões</button>
             <button role="tab" aria-selected={tab === 'filters'} onClick={() => setTab('filters')}>Filtros{activeExtras(filters) ? <i>{activeExtras(filters)}</i> : null}</button>
+            <button role="tab" aria-selected={tab === 'route'} onClick={() => setTab('route')}>Rota{route.length ? <i>{route.length}</i> : null}</button>
           </div>
+
+          {tab === 'route' && <RoutePanel stops={route} found={found} favs={favs} sel={sel} onPlan={onPlan} onClear={onClearRoute} onPick={onPick} onShow={onShowRoute} />}
 
           {tab === 'cats' && (
             <div className="side-scroll">
@@ -92,8 +101,8 @@ export function Sidebar({ filters, setFilters, visible, found, favs, sel, onPick
                 <button aria-pressed={filters.hideFound} onClick={() => set('hideFound', !filters.hideFound)}>Ocultar encontrados</button>
               </div>
               {CATS.map(c => {
-                const kinds = KINDS.filter(k => k.cat === c.id);
-                const all = SPOTS.filter(s => s.cat === c.id), got = all.filter(s => found.has(s.id)).length;
+                const kinds = KINDS.filter(k => k.cat === c.id && kindSpots[k.id].length);
+                const all = pool.filter(s => s.cat === c.id), got = all.filter(s => found.has(s.id)).length;
                 const on = kinds.some(k => !hidden.has(k.id));
                 const folded = closed.includes(c.id);
                 return (
@@ -111,7 +120,7 @@ export function Sidebar({ filters, setFilters, visible, found, favs, sel, onPick
                     </header>
                     <i className="grp-bar"><i style={{ width: `${(got / all.length) * 100}%` }} /></i>
                     {!folded && kinds.map(k => {
-                      const list = KIND_SPOTS[k.id], g = list.filter(s => found.has(s.id)).length;
+                      const list = kindSpots[k.id], g = list.filter(s => found.has(s.id)).length;
                       const kOn = !hidden.has(k.id), open = openKind === k.id;
                       return (
                         <div key={k.id} className={`kind${kOn ? '' : ' off'}${open ? ' open' : ''}`}>
@@ -138,7 +147,7 @@ export function Sidebar({ filters, setFilters, visible, found, favs, sel, onPick
           {tab === 'regions' && (
             <div className="side-scroll">
               {REGIONS.map(r => {
-                const list = SPOTS.filter(s => s.region === r.id), got = list.filter(s => found.has(s.id)).length;
+                const list = pool.filter(s => s.region === r.id), got = list.filter(s => found.has(s.id)).length;
                 return (
                   <button key={r.id} className="region" onClick={() => onRegion(r.id)}>
                     <span className="region-top"><b>{r.name}</b><span>{got}/{list.length}</span></span>

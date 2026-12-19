@@ -6,7 +6,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { CAT } from '../data/meta';
 import type { RegionId, Spot } from '../types';
 import { addIcons, CLUSTER_ORDER, clusterImages } from './icons';
-import { BOUNDS, colX, COLS, LL, type LngLat, MAX_BOUNDS, PH, PW, quadrant, REGION_BOX, rowY, ROWS, type Place } from './poster';
+import { BOUNDS, colX, COLS, fromLL, LL, type LngLat, MAX_BOUNDS, PH, PW, quadrant, REGION_BOX, rowY, ROWS, type Place } from './poster';
 import { addLabels, applyPalette, bgAt, bldColor, darkness, DEM, labelLayers, loadWorld, type Mood, paletteAt, worldLayers, worldSources } from './world';
 
 const CAT_EVENTS = CAT.events.color;
@@ -23,6 +23,9 @@ export interface MapApi {
   showPlace(p: Place | null): void;
   home(): void;
   zoomBy(d: number): void;
+  /** centro da tela, em pixels do pôster */
+  center(): { x: number; y: number };
+  fitSpots(list: Spot[]): void;
   north(): void;
   /** sobrevoo de abertura; `onStart` é chamado quando o mapa carregou e o voo começa */
   intro(onStart?: () => void): void;
@@ -33,6 +36,9 @@ export interface MapSpot { spot: Spot; found: boolean; dim: boolean }
 interface Props {
   spots: MapSpot[];
   selected: Spot | null;
+  /** paradas da rota, na ordem */
+  route: Spot[];
+  routeDone: Set<string>;
   grid: boolean;
   three: boolean;
   towers: boolean;
@@ -72,6 +78,7 @@ function style(clock: number): StyleSpecification {
       dem: { ...DEM, tiles: [demUrl] },
       demShade: { ...DEM, tiles: [demUrl] },
       grid: { type: 'geojson', data: gridLines() },
+      route: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
       spots: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 34, clusterMaxZoom: 8,
         clusterProperties: { ...CLUSTER_PROPS, lit: ['+', ['case', ['get', 'dim'], 0, 1]] } as never }
     },
@@ -86,6 +93,11 @@ function style(clock: number): StyleSpecification {
           // sem transição: o pulso troca os valores ~24 vezes por segundo
           'circle-radius-transition': { duration: 0 }, 'circle-opacity-transition': { duration: 0 },
           'circle-stroke-opacity-transition': { duration: 0 } } },
+      // rota sugerida: traço claro sobre base escura, legível de dia e de noite
+      { id: 'route-case', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#1b0f2e', 'line-width': 8, 'line-opacity': 0.85 } },
+      { id: 'route-line', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#ffd166', 'line-width': 4, 'line-dasharray': [0.2, 2] } },
       { id: 'spots', type: 'symbol', source: 'spots', filter: NOT_CLUSTER as never,
         layout: { 'icon-image': ['get', 'icon'], 'icon-allow-overlap': true, 'icon-ignore-placement': true, 'symbol-sort-key': ['get', 'y'],
           'icon-size': ['interpolate', ['linear'], ['zoom'], 6, 0.42, 7.5, 0.54, 9, 0.76, 10.5, 0.9] },
@@ -100,7 +112,7 @@ function style(clock: number): StyleSpecification {
   };
 }
 
-export const MapView = forwardRef<MapApi, Props>(function MapView({ spots, selected, grid, three, towers, clock, pad, onSpot, onClear, onBearing }, ref) {
+export const MapView = forwardRef<MapApi, Props>(function MapView({ spots, selected, route, routeDone, grid, three, towers, clock, pad, onSpot, onClear, onBearing }, ref) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
   const ready = useRef(false);
@@ -141,6 +153,16 @@ export const MapView = forwardRef<MapApi, Props>(function MapView({ spots, selec
       const m = map.current; if (!m) return;
       const c = m.cameraForBounds(BOUNDS, { padding: latest.current.pad });
       if (c) m.easeTo({ ...c, ...cam(), zoom: (c.zoom ?? 7) + (latest.current.three ? 0.35 : 0), duration: 1100 });
+    },
+    center() {
+      const c = map.current?.getCenter();
+      return c ? fromLL(c.lng, c.lat) : { x: PW / 2, y: PH / 2 };
+    },
+    fitSpots(list) {
+      const m = map.current; if (!m || !list.length) return;
+      const xs = list.map(s => s.x), ys = list.map(s => s.y), p = latest.current.pad;
+      m.fitBounds([LL(Math.min(...xs), Math.max(...ys)), LL(Math.max(...xs), Math.min(...ys))],
+        { padding: { top: p.top + 50, left: p.left + 40, right: p.right + 40, bottom: p.bottom + 40 }, duration: 1100, maxZoom: 9.2, pitch: latest.current.three ? 40 : 0 });
     },
     zoomBy(d) { const m = map.current; if (m) m.easeTo({ zoom: m.getZoom() + d, duration: 300 }); },
     north() { map.current?.easeTo({ bearing: 0, duration: 600 }); },
@@ -292,6 +314,28 @@ export const MapView = forwardRef<MapApi, Props>(function MapView({ spots, selec
     d.innerHTML = `<i></i><span class="sm-o" data-shape="${selected.cat}"><span class="sm-i" data-shape="${selected.cat}"><svg viewBox="0 0 24 24" width="20" height="20"><path d="${c.icon}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>`;
     selMarker.current = new maplibregl.Marker({ element: d, anchor: 'center' }).setLngLat(LL(selected.x, selected.y)).addTo(m);
   }, [selected]);
+
+  /* Rota: linha entre as paradas e um número em cada uma (o número aparece mesmo com o ponto dentro de um grupo) */
+  const routeMarkers = useRef<maplibregl.Marker[]>([]);
+  useEffect(() => {
+    const m = map.current; if (!m) return;
+    whenReady(() => {
+      routeMarkers.current.forEach(k => k.remove());
+      (m.getSource('route') as GeoJSONSource | undefined)?.setData({
+        type: 'FeatureCollection',
+        features: route.length > 1 ? [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: route.map(s => LL(s.x, s.y)) } }] : []
+      });
+      const next = route.find(s => !routeDone.has(s.id));
+      routeMarkers.current = route.map((s, i) => {
+        const d = document.createElement('button');
+        d.className = 'routepin' + (routeDone.has(s.id) ? ' done' : s === next ? ' next' : '');
+        d.textContent = String(i + 1);
+        d.setAttribute('aria-label', `Parada ${i + 1}: ${s.title}`);
+        d.addEventListener('click', e => { e.stopPropagation(); latest.current.onSpot(s.id); });
+        return new maplibregl.Marker({ element: d, anchor: 'bottom', offset: [0, -14] }).setLngLat(LL(s.x, s.y)).addTo(m);
+      });
+    });
+  }, [route, routeDone]);
 
   /* 3D: terreno gerado do pôster + câmera inclinada */
   useEffect(() => {

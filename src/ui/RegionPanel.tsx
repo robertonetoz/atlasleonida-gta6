@@ -1,20 +1,20 @@
 import { CATS, RG } from '../data/meta';
-import { SPOTS } from '../data/spots';
-import type { RegionId } from '../types';
+import type { RegionId, Spot } from '../types';
 import { Ico } from './Icon';
 import { Row } from './Row';
 
 interface Props {
   id: RegionId;
+  pool: Spot[];
   found: Set<string>;
   onPick(id: string): void;
   onClose(): void;
   onOnly(id: RegionId): void;
 }
 
-export function RegionPanel({ id, found, onPick, onClose, onOnly }: Props) {
+export function RegionPanel({ id, pool, found, onPick, onClose, onOnly }: Props) {
   const r = RG[id];
-  const list = SPOTS.filter(s => s.region === id);
+  const list = pool.filter(s => s.region === id);
   const counts = CATS.map(c => list.filter(s => s.cat === c.id).length);
   const max = Math.max(1, ...counts);
   const got = list.filter(s => found.has(s.id)).length;
@@ -30,7 +30,7 @@ export function RegionPanel({ id, found, onPick, onClose, onOnly }: Props) {
         <p className="lead">{r.desc}</p>
         <h3>O que tem aqui</h3>
         <div className="bars">
-          {CATS.map((c, i) => (
+          {CATS.map((c, i) => counts[i] > 0 && (
             <div className="bar-row" key={c.id} style={{ '--c': c.color } as React.CSSProperties}>
               <span>{c.name}</span>
               <span className="bar"><i style={{ width: `${(counts[i] / max) * 100}%` }} /></span>

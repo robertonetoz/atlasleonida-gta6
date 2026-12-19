@@ -189,12 +189,13 @@ const BASE: Spot[] = [
     time: null, weather: "Furacão (na segunda visita)", diff: 3, reward: "De $5.000 a $6.500 e um Benefactor Dubsta customizado.", value: 5000,
     conf: "media", src: ["fx"] },
 
-  { id: "cabanas-pesca", cat: "money", title: "Cabanas de pesca dos Kingfishers", area: "A noroeste de Key Lento", region: "keys", x: 1397, y: 3061,
-    summary: "Cabanas de pescadores com um pouco de dinheiro escondido.",
-    desc: "Saqueando todas as cabanas, dá para juntar algum dinheiro logo no começo do jogo.",
-    steps: ["Vá às cabanas de pesca a noroeste de Key Lento.", "Saqueie todas."],
-    time: null, diff: 1, reward: "De $1.000 a $2.000.", value: 1500,
-    conf: "baixa", src: ["gf"] },
+  { id: "cabanas-pesca", cat: "weapons", kind: "weapons.longa", title: "Kingfishers W-22, o rifle silencioso", area: "Cabanas de pesca dos Kingfishers, Wetman Bay, a noroeste de Key Lento", region: "keys", x: 1397, y: 3061,
+    summary: "Um rifle leve com silenciador, guardado nas cabanas de uma gangue de pescadores.",
+    desc: "As cabanas são uma operação ilegal dos Kingfishers. O rifle causa pouco dano, mas é preciso e silencioso. Saqueando as outras cabanas dá para juntar um dinheiro logo no começo do jogo.",
+    steps: ["Vá de barco às cabanas de pesca de Wetman Bay.", "Elimine os membros da gangue.", "Entre na cabana principal, iluminada, à beira da água.", "Abra o estojo em cima da mesa e pegue o rifle.", "Saqueie as outras cabanas."],
+    time: null, diff: 2, reward: "Rifle Kingfishers W-22 e de $1.000 a $2.000.", value: 1500,
+    conflict: "Os guias concordam nas cabanas, mas dão nomes diferentes para a área: Wetman Bay, Pelican Valley ou Hamlet.",
+    conf: "alta", src: ["gy", "bb", "th", "rn", "gf"] },
 
   { id: "casa-guardia", cat: "money", title: "Operação de gangue: Casa Guardia", area: "Centro de Vice City", region: "vice", x: 1811, y: 1920,
     summary: "Uma das operações de gangue que mais pagam na cidade.",
@@ -439,7 +440,7 @@ const BASE: Spot[] = [
     steps: ["Ligue a chave de energia do lado de fora da casa central.", "Ache a senha riscada no piso de uma sala lateral e entre no computador.", "O computador pede para dobrar o resultado bem-sucedido. Ache o número no bilhete do galpão dos caranguejos e dobre: esse é o código do cofre.", "O cofre tem um pouco de dinheiro e o código da porta da doca.", "Na doca: SMG Crabshack VF5 e uma bolsa de dinheiro marcado. Cuidado com o caranguejo."],
     time: null, diff: 3, reward: "SMG Crabshack VF5 e uma bolsa de $8.000 a $10.000 depois de lavar.",
     codes: [{ label: "Senha do computador", code: "CLEAVES" }, { label: "Cofre", code: "0072" }, { label: "Porta da doca", code: "0212" }],
-    tip: "Tem um jet ski no local para ir embora.",
+    tip: "Tem um jet ski no local para ir embora. Depois do ataque, o caranguejo (Karkinos) pode ser caçado numa ilha de Wetman Bay, ao norte de Key Lento: mande a foto para o Bret Vogel.",
     conflict: "O Red Bull descreve outro método (caixa de fusíveis e diário no computador, sem códigos). Uma fonte põe Pelican Valley em Mariana County, outra em Grassrivers.",
     conf: "alta", src: ["ol", "cm", "fx", "rb"] },
 

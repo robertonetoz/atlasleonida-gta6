@@ -11,6 +11,10 @@ export const LL = (x: number, y: number): LngLat => [
   (x / WORLD) * 360,
   (Math.atan(Math.sinh((-2 * Math.PI * y) / WORLD)) * 180) / Math.PI
 ];
+export const fromLL = (lng: number, lat: number) => ({
+  x: (lng / 360) * WORLD,
+  y: (-Math.asinh(Math.tan((lat * Math.PI) / 180)) * WORLD) / (2 * Math.PI)
+});
 export const NATIVE_ZOOM = 9;
 
 /** Coordenadas usadas ao posicionar pela imagem inteira do pôster (2805 x 3840) vista em 1652 px de largura. */
